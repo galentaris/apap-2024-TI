@@ -1,0 +1,44 @@
+body {
+    font-family: Arial, sans-serif;
+}
+.navbar {
+    background-color: #6a1b9a;
+}
+.navbar-brand {
+    color: white;
+}
+.navbar-nav .nav-link {
+    color: white;
+}
+.hero-section {
+    text-align: center;
+    margin-top: 50px;
+}
+.hero-section h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+}
+.stat-section {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+.stat-box {
+    background-color: #007bff;
+    color: white;
+    padding: 20px;
+    margin: 0 15px;
+    border-radius: 10px;
+    width: 150px;
+    text-align: center;
+}
+.stat-box h2 {
+    font-size: 48px;
+}
+.stat-box p {
+    font-size: 18px;
+}
+.logo-img {
+    width: 100px;
+    margin-bottom: 20px;
+}
