@@ -23,10 +23,10 @@
                     <a class="nav-link" th:href="@{/}">Home</a>
                 </li>
                 <li class="nav-item" th:if="${currentPage == 'policy'}">
-                    <a class="nav-link" th:href="@{/}" style="background-color: rgba(0, 0, 0, 0.3); border-radius: 20px;">Policy</a>
+                    <a class="nav-link" th:href="@{/policy/all}" style="background-color: rgba(0, 0, 0, 0.3); border-radius: 20px;">Policy</a>
                 </li>
                 <li class="nav-item" th:if="${currentPage != 'policy'}">
-                    <a class="nav-link" th:href="@{/}">Policy</a>
+                    <a class="nav-link" th:href="@{/policy/all}">Policy</a>
                 </li>
                 <li class="nav-item" th:if="${currentPage == 'company'}">
                     <a class="nav-link" th:href="@{/company/all}" style="background-color: rgba(0, 0, 0, 0.3); border-radius: 20px;">Company</a>
