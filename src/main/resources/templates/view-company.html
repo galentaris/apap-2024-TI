@@ -24,7 +24,7 @@
                         <p><strong>Contact :</strong> <span th:text="${company.contact}">+622198765432</span></p>
                         <p><strong>Email :</strong> <span th:text="${company.email}">assurance@amantrust.com</span></p>
                         <p><strong>Address :</strong> <span th:text="${company.address}">Jl. Sukamaju, Biruan, Jakarta Selatan</span></p>
-                        <p><strong>Total Coverage :</strong> <span th:text="${@policyService.formatCurrency(@companyService.getTotalHargaCoverages(company.getListCoverage))}">Rp99.500.000,00</span></p>
+                        <p><strong>Total Coverage :</strong> <span th:text="${@policyServiceImpl.formatCurrency(@companyServiceImpl.getTotalHargaCoverages(company.getListCoverage))}">Rp99.500.000,00</span></p>
                     </div>
                     <div class="col-md-6">
                         <p><strong>Created At :</strong> <span th:text="${#dates.format(company.createdAt, 'dd MMMM yyyy | HH:mm:ss')}">September 29, 2024 | 10:10:15</span></p>
@@ -54,7 +54,7 @@
                             <tr th:each="coverage, stat : ${company.listCoverage}">
                                 <td th:text="${stat.count}">1</td>
                                 <td th:text="${coverage.name}">Radiology</td>
-                                <td th:text="${@policyService.formatCurrency(coverage.coverageAmount)}">Rp15.000.000,00</td>
+                                <td th:text="${@policyServiceImpl.formatCurrency(coverage.coverageAmount)}">Rp15.000.000,00</td>
                             </tr>
                         </tbody>
                     </table>
