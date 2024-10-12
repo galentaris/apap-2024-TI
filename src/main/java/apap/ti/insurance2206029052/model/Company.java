@@ -23,8 +23,7 @@ import jakarta.persistence.*;
 public class Company {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
-    private UUID id;
+    private UUID id = UUID.randomUUID();
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -61,10 +60,4 @@ public class Company {
 
     @Column(name = "deleted_at")
     private Date deletedAt;
-
-    @Transient
-    private String coverages;
-
-    @Transient
-    private int totalCoverages;
 }
