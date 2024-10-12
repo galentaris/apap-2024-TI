@@ -41,10 +41,14 @@
                 <tr th:each="company, stat : ${companies}">
                     <td th:text="${stat.count}">1</td>
                     <td th:text="${company.name}">ABCCompany</td>
-                    <!-- <td>5</td> -->
-                    <td th:text="${company.coverages}">Hospitalization, Prescription Medication...</td>
-                    <td th:text="${company.totalCoverages}">Rp15.000.000,00</td>
-                    <td><a href="#" class="btn-detail">Detail</a></td>
+                    <td th:text="${@companyService.getPolicySize(company.getListPolicy)}">tes</td>
+                    <td th:text="${@companyService.joinCoverages(company.getListCoverage)}">Hospitalization, Prescription Medication...</td>
+                    <td th:text="${@policyService.formatCurrency(@companyService.getTotalHargaCoverages(company.getListCoverage))}">tes</td>
+                    <td>
+                        <a type="button" class="btn-detail"
+                            th:href="@{/company/{id}(id=${company.id})}">Detail
+                        </a>
+                    </td>
                 </tr>
             </tbody>
         </table>

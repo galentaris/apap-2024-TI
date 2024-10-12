@@ -61,10 +61,4 @@ public class Company {
 
     @Column(name = "deleted_at")
     private Date deletedAt;
-
-    @Transient
-    private String coverages;
-
-    @Transient
-    private int totalCoverages;
 }
