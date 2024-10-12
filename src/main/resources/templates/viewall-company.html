@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company List</title>
+
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="//cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
+
+    <!-- Bootstrap CSS (optional for styling) -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <head th:fragment="css">
+        <link rel="stylesheet" th:href="@{/css/viewall-company.css}">
+        <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.css" />
+    </head>
+
+    <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
+    <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
+</head>
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container mt-5">
+        <h2>Company</h2>
+        <a href="#" class="btn-add">+ Add Company</a>
+
+        <!-- Table -->
+        <table id="companyTable" class="display" style="width:100%">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Name</th>
+                    <th>Policy</th>
+                    <th>Coverages</th>
+                    <th>Total Coverage</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="company, stat : ${companies}">
+                    <td th:text="${stat.count}">1</td>
+                    <td th:text="${company.name}">ABCCompany</td>
+                    <!-- <td>5</td> -->
+                    <td th:text="${company.coverages}">Hospitalization, Prescription Medication...</td>
+                    <td th:text="${company.totalCoverages}">Rp15.000.000,00</td>
+                    <td><a href="#" class="btn-detail">Detail</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- jQuery and DataTables JS -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="//cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            $('#companyTable').DataTable({
+                "pageLength": 8
+            });
+        });
+    </script>
+</body>
+</html>
