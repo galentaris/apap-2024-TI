@@ -44,9 +44,13 @@
                     <td th:text="${policy.id}">tes</td>
                     <td th:text="${policy.patient.name}">tes</td>
                     <td th:text="${policy.company.name}">tes</td>
-                    <td th:text="${@policyService.formatCurrency(policy.totalCoverage)}">tes</td>
-                    <td th:text="${@policyService.getStatusDescription(policy.status)}">tes</td>
-                    <td><a href="#" class="btn-detail">Detail</a></td>
+                    <td th:text="${@policyServiceImpl.formatCurrency(policy.totalCoverage)}">tes</td>
+                    <td th:text="${@policyServiceImpl.getStatusDescription(policy.status)}">tes</td>
+                    <td>
+                        <a type="button" class="btn-detail"
+                            th:href="@{/policy/{id}(id=${policy.id})}">Detail
+                        </a>
+                    </td>
                 </tr>
             </tbody>
         </table>

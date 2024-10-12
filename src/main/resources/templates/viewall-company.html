@@ -23,7 +23,7 @@
 
     <div class="container mt-5">
         <h2>Company</h2>
-        <a href="#" class="btn-add">+ Add Company</a>
+        <a href="/company/add" class="btn-add">+ Add Company</a>
 
         <!-- Table -->
         <table id="companyTable" class="display" style="width:100%">
@@ -41,10 +41,14 @@
                 <tr th:each="company, stat : ${companies}">
                     <td th:text="${stat.count}">1</td>
                     <td th:text="${company.name}">ABCCompany</td>
-                    <!-- <td>5</td> -->
-                    <td th:text="${company.coverages}">Hospitalization, Prescription Medication...</td>
-                    <td th:text="${company.totalCoverages}">Rp15.000.000,00</td>
-                    <td><a href="#" class="btn-detail">Detail</a></td>
+                    <td th:text="${@companyServiceImpl.getPolicySize(company.getListPolicy)}">tes</td>
+                    <td th:text="${@companyServiceImpl.joinCoverages(company.getListCoverage)}">Hospitalization, Prescription Medication...</td>
+                    <td th:text="${@policyServiceImpl.formatCurrency(@companyServiceImpl.getTotalHargaCoverages(company.getListCoverage))}">tes</td>
+                    <td>
+                        <a type="button" class="btn-detail"
+                            th:href="@{/company/{id}(id=${company.id})}">Detail
+                        </a>
+                    </td>
                 </tr>
             </tbody>
         </table>
