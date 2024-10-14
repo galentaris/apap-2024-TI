@@ -9,6 +9,8 @@ import apap.ti.insurance2206029052.model.Policy;
 
 public interface CompanyService {
     Company addCompany(Company company);
+    Company updateCompany(Company company);
+    void deleteProyek(Company company);
     List<Company> getAllCompanies();
     Company getCompanyById(UUID id);
     String joinCoverages(List<Coverage> tempList);

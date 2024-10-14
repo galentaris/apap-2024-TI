@@ -1,6 +1,7 @@
 package apap.ti.insurance2206029052.service;
 
 import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -27,8 +28,33 @@ public class CompanyServiceImpl implements CompanyService{
     }
 
     @Override
+    public Company updateCompany(Company company) {
+        Company getCompany = getCompanyById(company.getId());
+        if (getCompany != null) {
+            getCompany.setName(company.getName());
+            getCompany.setEmail(company.getEmail());
+            getCompany.setContact(company.getContact());
+            getCompany.setAddress(company.getAddress());
+            getCompany.setListCoverage(company.getListCoverage());
+            
+            companyDb.save(getCompany);
+
+            return getCompany;
+        }
+
+        return null;
+    }
+
+    @Override
+    public void deleteProyek(Company company) {
+        Date today = new Date();
+        company.setDeletedAt(today);
+        companyDb.save(company);
+    }
+
+    @Override
     public List<Company> getAllCompanies() {
-        return companyDb.findAll();
+        return companyDb.findAllNotDeleted();
     }
 
     @Override
@@ -55,10 +81,6 @@ public class CompanyServiceImpl implements CompanyService{
 
     @Override
     public long getTotalHargaCoverages(List<Coverage> tempList) {
-        // if (tempList == null || tempList.isEmpty()) {
-        //     return 0; // Kembalikan 0 jika list null atau kosong
-        // }
-
         long tempTotal = 0;
         for (Coverage cover: tempList) {
             tempTotal += cover.getCoverageAmount();

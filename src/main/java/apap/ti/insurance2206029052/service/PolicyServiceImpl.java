@@ -15,7 +15,7 @@ import java.util.Locale;
 @Service
 public class PolicyServiceImpl implements PolicyService{
     @Autowired
-    private PolicyDb PolicyDb;
+    private PolicyDb policyDb;
 
     @Autowired
     private CompanyServiceImpl companyService;
@@ -23,7 +23,7 @@ public class PolicyServiceImpl implements PolicyService{
     @Override
     public List<Policy> getAllPolicy() {
         refreshPolicy();
-        return PolicyDb.findAll();
+        return policyDb.findAll();
     }
 
     @Override
@@ -34,6 +34,17 @@ public class PolicyServiceImpl implements PolicyService{
             }
         }
         return null;
+    }
+
+    @Override
+    public List<Policy> getFilteredPolicies(String status, Long minCoverage, Long maxCoverage) {
+        List<Policy> allPolicies = getAllPolicy();
+
+        return allPolicies.stream()
+            .filter(policy -> (status == null || status.isEmpty() || getStatusDescription(policy.getStatus()).equals(status)))
+            .filter(policy -> (minCoverage == null || policy.getTotalCoverage() >= minCoverage))
+            .filter(policy -> (maxCoverage == null || policy.getTotalCoverage() <= maxCoverage))
+            .collect(Collectors.toList());
     }
 
     @Override

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import apap.ti.insurance2206029052.dto.request.AddCompanyRequestDTO;
+import apap.ti.insurance2206029052.dto.request.UpdateCompanyRequestDTO;
 import apap.ti.insurance2206029052.model.Company;
 import apap.ti.insurance2206029052.model.Coverage;
 import apap.ti.insurance2206029052.service.CompanyServiceImpl;
@@ -70,13 +71,12 @@ public class CompanyController {
         company.setEmail(companyDTO.getEmail());
         company.setContact(companyDTO.getContact());
         company.setAddress(companyDTO.getAddress());
-        System.out.println("tes: " + companyDTO.getListCoverage());
-        // company.setListCoverage(companyDTO.getListCoverage());
+        company.setListCoverage(companyDTO.getListCoverage());
         
-        // companyService.addCompany(company);
+        companyService.addCompany(company);
 
         model.addAttribute("responseMessage",
-                String.format("Company %s dengan ID %s berhasil ditambahkan.", company.getName(), company.getId()));
+                String.format("Berhasil menambahkan Company %s", company.getName()));
 
         return "response/response-company";
     }
@@ -105,5 +105,90 @@ public class CompanyController {
         return "form-add-company";
     }
 
+    @GetMapping("/company/{id}/update")
+    public String updateCompanyForm(@PathVariable("id") UUID id, Model model) {
+        // Ambil company berdasarkan ID
+        var company = companyService.getCompanyById(id);
+
+        // Inisialisasi DTO dan isi field dari entity Company
+        var companyDTO = new UpdateCompanyRequestDTO();
+        companyDTO.setId(company.getId());
+        companyDTO.setName(company.getName());
+        companyDTO.setEmail(company.getEmail());
+        companyDTO.setContact(company.getContact());
+        companyDTO.setAddress(company.getAddress());
+        
+        // Set listCoverage ke companyDTO
+        companyDTO.setListCoverage(company.getListCoverage() != null ? company.getListCoverage() : new ArrayList<>());
+
+        // Kirim data ke view
+        model.addAttribute("companyDTO", companyDTO);
+        model.addAttribute("listCoverageExisting", coverageService.getAllCoverage()); // Coverage yang sudah ada
+
+        return "form-update-company";
+    }
+
+    @PostMapping("/company/{id}/update")
+    public String updateCompany(@Valid @ModelAttribute("companyDTO") UpdateCompanyRequestDTO companyDTO,
+                                BindingResult bindingResult, Model model) {
+        if (bindingResult.hasErrors()) {
+            model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
+            return "form-update-company";
+        }
+
+        // Lakukan update company dengan data dari DTO
+        var companyFromDTO = new Company();
+        companyFromDTO.setId(companyDTO.getId());
+        companyFromDTO.setName(companyDTO.getName());
+        companyFromDTO.setEmail(companyDTO.getEmail());
+        companyFromDTO.setContact(companyDTO.getContact());
+        companyFromDTO.setAddress(companyDTO.getAddress());
+        companyFromDTO.setListCoverage(companyDTO.getListCoverage());
+
+        companyService.updateCompany(companyFromDTO);
+
+        model.addAttribute("responseMessage", String.format("Data Company %s berhasil diubah.", companyFromDTO.getName()));
+
+        return "response/response-company";
+    }
+
+    @PostMapping(value = "/company/{id}/update", params = { "addRow" })
+    public String addRowCoverageCompanyUpdate(@ModelAttribute UpdateCompanyRequestDTO companyDTO, Model model) {
+        if (companyDTO.getListCoverage() == null || companyDTO.getListCoverage().isEmpty()) {
+            companyDTO.setListCoverage(new ArrayList<>());
+        }
+
+        companyDTO.getListCoverage().add(new Coverage());  // Tambahkan row baru
+
+        model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
+        model.addAttribute("companyDTO", companyDTO);
+        return "form-update-company";
+    }
+
+    @PostMapping(value = "/company/{id}/update", params = { "deleteRow" })
+    public String deleteRowCoverageCompanyUpdate(@ModelAttribute UpdateCompanyRequestDTO companyDTO,
+                                                 @RequestParam("deleteRow") int row, Model model) {
+        companyDTO.getListCoverage().remove(row);
+
+        model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
+        model.addAttribute("companyDTO", companyDTO);
+        return "form-update-company";
+    }
+
+    @GetMapping("/company/{id}/delete")
+    public String deleteCompany(@PathVariable("id") UUID id, Model model) {
+        var company = companyService.getCompanyById(id);
+
+        String stringResponse = String.format("Tidak bisa menghapus data Company %s", company.getName());
+
+        if (company.getListPolicy().isEmpty()) {
+            stringResponse = String.format("Berhasil menghapus data Company %s", company.getName());
+            companyService.deleteProyek(company);
+        }
+
+        model.addAttribute("responseMessage", stringResponse);
+
+        return "response/response-company";
+    }
 
 }
