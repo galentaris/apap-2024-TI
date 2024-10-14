@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Policy List</title>
@@ -18,12 +19,35 @@
     <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
     <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
 </head>
+
 <body>
     <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
     <div class="container mt-5">
         <h2>Policy</h2>
         <a href="#" class="btn-add">+ Add Policy</a>
+
+        <form method="GET" action="/policy/all" class="d-flex align-items-center mb-3">
+            <div class="me-2">
+                <select name="status" id="statusFilter" class="form-control">
+                    <option value="">All Status</option>
+                    <option value="Created">Created</option>
+                    <option value="Partially Claimed">Partially Claimed</option>
+                    <option value="Fully Claimed">Fully Claimed</option>
+                    <option value="Expired">Expired</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+            <div class="me-2">
+                <input type="number" name="minCoverage" id="minCoverage" class="form-control" placeholder="From: Rp0">
+            </div>
+            <div class="me-2">
+                <input type="number" name="maxCoverage" id="maxCoverage" class="form-control" placeholder="To: Rp100.000.000,00">
+            </div>
+            <div>
+                <button type="submit" class="btn btn-primary">Apply</button>
+            </div>
+        </form>
 
         <!-- Table -->
         <table id="policyTable" class="display" style="width:100%">
@@ -47,8 +71,7 @@
                     <td th:text="${@policyServiceImpl.formatCurrency(policy.totalCoverage)}">tes</td>
                     <td th:text="${@policyServiceImpl.getStatusDescription(policy.status)}">tes</td>
                     <td>
-                        <a type="button" class="btn-detail"
-                            th:href="@{/policy/{id}(id=${policy.id})}">Detail
+                        <a type="button" class="btn-detail" th:href="@{/policy/{id}(id=${policy.id})}">Detail
                         </a>
                     </td>
                 </tr>
@@ -61,11 +84,12 @@
     <script src="//cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
 
     <script>
-        $(document).ready(function() {
+        $(document).ready(function () {
             $('#policyTable').DataTable({
                 "pageLength": 8
             });
         });
     </script>
 </body>
+
 </html>

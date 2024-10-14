@@ -18,11 +18,16 @@ import org.springframework.stereotype.Controller;
 @Controller
 public class PolicyController {
     @Autowired
-    private PolicyServiceImpl PolicyService;
+    private PolicyServiceImpl policyService;
 
     @GetMapping("/policy/all")
-    public String getPolicy(Model model) {
-        List<Policy> listPolicy = PolicyService.getAllPolicy();
+    public String getPolicy(
+        @RequestParam(value = "status", required = false) String status,
+        @RequestParam(value = "minCoverage", required = false) Long minCoverage,
+        @RequestParam(value = "maxCoverage", required = false) Long maxCoverage,
+        Model model
+    ) {
+        List<Policy> listPolicy = policyService.getFilteredPolicies(status, minCoverage, maxCoverage);
 
         model.addAttribute("listPolicy", listPolicy);
         model.addAttribute("currentPage", "policy");
@@ -31,7 +36,7 @@ public class PolicyController {
 
     @GetMapping("/policy/{id}")
     public String getDetailCompany(@PathVariable("id") String id, Model model) {
-        Policy policy = PolicyService.getPolicyById(id);
+        Policy policy = policyService.getPolicyById(id);
         model.addAttribute("policy", policy);
 
         return "view-policy";
