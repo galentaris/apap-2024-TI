@@ -11,5 +11,6 @@ import apap.ti.insurance2206029052.model.Company;
 
 @Repository
 public interface CompanyDb extends JpaRepository<Company, UUID> {
-    
+    @Query("SELECT c FROM Company c WHERE deletedAt IS NULL")
+    List<Company> findAllNotDeleted();
 }
