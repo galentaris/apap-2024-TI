@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Found</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
+    <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
+    <style>
+        .container-box {
+            margin-top: 50px;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-custom {
+            border-radius: 5px;
+            padding: 10px 20px;
+        }
+
+        .upgrade-btn {
+            background-color: #F8F8F8;
+            color: #6C757D;
+            border: none;
+        }
+
+        .upgrade-btn:disabled {
+            background-color: #F8F8F8;
+        }
+    </style>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+    <div class="container">
+        <div class="text-center">
+            <h3>Patient Found</h3>
+        </div>
+
+        <div class="container-box bg-white mx-auto col-md-6">
+            <div class="row mb-2">
+                <div class="col-6">
+                    <strong>NIK</strong>
+                </div>
+                <div th:text="${patient.nik}" class="col-6">
+                    : 32759384729481272
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-6">
+                    <strong>Name</strong>
+                </div>
+                <div th:text="${patient.name}" class="col-6">
+                    : Upin Ibin
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-6">
+                    <strong>Gender</strong>
+                </div>
+                <div th:text="${@patientServiceImpl.getGenderString(patient.gender)}" class="col-6">
+                    : Male
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-6">
+                    <strong>Date of Birth</strong>
+                </div>
+                <div th:text="${@patientServiceImpl.formattedBirthDate(patient.birthDate)}" class="col-6">
+                    : January 15, 2021 <br>
+                    (3 years, 8 months, 12 days)
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-6">
+                    <strong>Class</strong>
+                </div>
+                <div th:text="${patient.pClass}" class="col-6">
+                    : 1
+                </div>
+            </div>
+            <div class="row mb-3">
+                <div class="col-6">
+                    <strong>Insurance Limit</strong>
+                </div>
+                <div th:text="${@policyServiceImpl.formatCurrency(@patientServiceImpl.getPatientClassLimit(patient.pClass))}"
+                    class="col-6">
+                    : Rp100.000.000,00
+                </div>
+            </div>
+
+            <div class="text-center mb-3">
+                <button type="button" class="btn upgrade-btn" disabled>Upgrade Class</button>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="/policy/create/search-patient" class="btn btn-secondary btn-custom">Back</a>
+                <a th:href="@{/policy/{nik}/create(nik=${patient.nik})}" class="btn btn-primary btn-custom">Continue</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

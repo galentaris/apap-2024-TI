@@ -23,8 +23,8 @@
                         <p><strong>Patient :</strong> <span th:text="${policy.patient.name}">AmanTrust Assurance</span></p>
                         <p><strong>Company :</strong> <span th:text="${policy.company.name}">+622198765432</span></p>
                         <p><strong>Expiry Date :</strong> <span th:text="${#dates.format(policy.expiryDate, 'dd MMMM yyyy')}">assurance@amantrust.com</span></p>
-                        <p><strong>Total Coverage :</strong> <span th:text="${policy.totalCoverage}">Jl. Sukamaju, Biruan, Jakarta Selatan</span></p>
-                        <p><strong>Total Covered :</strong> <span th:text="${policy.totalCovered}">Rp99.500.000,00</span></p>
+                        <p><strong>Total Coverage :</strong> <span th:text="${@policyServiceImpl.formatCurrency(policy.totalCoverage)}">Jl. Sukamaju, Biruan, Jakarta Selatan</span></p>
+                        <p><strong>Total Covered :</strong> <span th:text="${@policyServiceImpl.formatCurrency(policy.totalCovered)}">Rp99.500.000,00</span></p>
                     </div>
                     <div class="col-md-6">
                         <p><strong>Created At :</strong> <span th:text="${#dates.format(policy.createdAt, 'dd MMMM yyyy | HH:mm:ss')}">September 29, 2024 | 10:10:15</span></p>
@@ -33,7 +33,7 @@
                     </div>
                 </div>
                 <div class="text-end mt-3">
-                    <a href="#" class="btn btn-warning">Update</a>
+                    <a type="button" class="btn btn-warning" th:href="@{/policy/{id}/update(id=${policy.id})}">Update</a>
                     <a href="#" class="btn btn-danger">Delete</a>
                 </div>
             </div>
