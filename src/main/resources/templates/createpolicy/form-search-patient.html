@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Patient</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
+    <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
+
+    <head th:fragment="css">
+        <link rel="stylesheet" th:href="@{/css/search-patient.css}">
+    </head>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+    <div class="container">
+        <div class="search-container">
+            <h3>Search Patient</h3>
+            <form th:action="@{/policy/create/search-patient}" th:object="${searchPatientDTO}" method="post">
+                <div class="form-group">
+                    <label for="nik">NIK</label>
+                    <input type="text" id="nik" th:field="*{nik}" class="form-control" placeholder="Enter Patient's NIK" required>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <a type="button" class="btn btn-back" href="/policy/all">Back</a>
+                    <button type="submit" class="btn btn-search">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>
