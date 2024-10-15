@@ -10,6 +10,8 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+
 import jakarta.persistence.*;
 
 @Getter
@@ -31,6 +33,7 @@ public class Coverage {
     private Long coverageAmount;
 
     @ManyToMany(mappedBy = "listCoverage")
+    @JsonBackReference
     private List<Company> listCompany;
 
     @CreationTimestamp

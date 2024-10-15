@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import apap.ti.insurance2206029052.repository.PolicyDb;
 import apap.ti.insurance2206029052.model.Company;
+import apap.ti.insurance2206029052.model.Patient;
 import apap.ti.insurance2206029052.model.Policy;
 import java.text.NumberFormat;
 import java.util.Locale;
@@ -19,6 +20,40 @@ public class PolicyServiceImpl implements PolicyService{
 
     @Autowired
     private CompanyServiceImpl companyService;
+
+    @Override
+    public String generatePolicyId(Patient patient, Company company) {
+        String[] nameParts = patient.getName().split(" ");
+        String firstNameInitial = nameParts[0].substring(0, 1).toUpperCase();
+        String lastNameInitial = nameParts.length > 1 ? nameParts[1].substring(0, 1).toUpperCase() : firstNameInitial;
+    
+        String companyInitial = company.getName().substring(0, 3).toUpperCase();
+    
+        int policyCount = policyDb.findAll().size() + 1;
+    
+        String policyId = String.format("POL%s%s%s%04d", firstNameInitial, lastNameInitial, companyInitial, policyCount);
+    
+        return policyId;
+    }
+    
+    @Override
+    public Policy addPolicy(Policy policy) {
+        return policyDb.save(policy);
+    }
+
+    @Override
+    public Policy updatePolicy(Policy policy) {
+        Policy getPolicy = getPolicyById(policy.getId());
+        if (getPolicy != null) {
+            getPolicy.setExpiryDate(policy.getExpiryDate());
+            
+            policyDb.save(getPolicy);
+
+            return getPolicy;
+        }
+
+        return null;
+    }
 
     @Override
     public List<Policy> getAllPolicy() {
@@ -84,4 +119,7 @@ public class PolicyServiceImpl implements PolicyService{
         NumberFormat formatter = NumberFormat.getCurrencyInstance(new Locale("id", "ID"));
         return formatter.format(amount);
     }
+
+
+
 }

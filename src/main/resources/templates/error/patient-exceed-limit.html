@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Policy Coverage Exceeded</title>
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+
+    <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
+    <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
+
+    <style>
+        .container {
+            margin-top: 50px;
+        }
+
+        .btn-custom {
+            border-radius: 20px;
+            padding: 10px 20px;
+        }
+
+        .header {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .limit-section {
+            margin-bottom: 30px;
+        }
+
+        .limit-label {
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+    <!-- Content -->
+    <div class="container">
+        <div class="header">New Policy Total Coverage Exceeds Patient Available Limit</div>
+
+        <div class="limit-section">
+            <div class="row">
+                <div class="col-md-6 text-right limit-label">Patient Available Limit:</div>
+                <div th:text="${@patientServiceImpl.getAvailableLimit(patient, currentTotalCoverage)}" class="col-md-6">Rp15.000.000,00</div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 text-right limit-label">Company Total Coverage:</div>
+                <div th:text="${currentTotalCoverage}" class="col-md-6">Rp45.000.000,00</div>
+            </div>
+        </div>
+
+        <p class="text-center">Please upgrade Patient class or choose another suitable Company.</p>
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a type="button" class="btn btn-secondary btn-custom" href="/policy/all">Back</a>
+            <a href="#" class="btn btn-primary btn-custom">Upgrade Class</a>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS and dependencies -->
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
