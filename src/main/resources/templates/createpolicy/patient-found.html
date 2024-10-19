@@ -96,7 +96,8 @@
             </div>
 
             <div class="text-center mb-3">
-                <button type="button" class="btn upgrade-btn" disabled>Upgrade Class</button>
+                <a type="button" class="btn upgrade-btn" th:href="@{/patient/{id}/upgrade-class(id=${patient.id})}">Upgrade Class
+                </a>
             </div>
 
             <div class="d-flex justify-content-between">

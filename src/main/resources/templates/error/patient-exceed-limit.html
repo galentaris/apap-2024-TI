@@ -66,7 +66,8 @@
         <!-- Action Buttons -->
         <div class="action-buttons">
             <a type="button" class="btn btn-secondary btn-custom" href="/policy/all">Back</a>
-            <a href="#" class="btn btn-primary btn-custom">Upgrade Class</a>
+            <a type="button" class="btn btn-primary btn-custom" th:href="@{/patient/{id}/upgrade-class(id=${patient.id})}">Upgrade Class
+            </a>
         </div>
     </div>
 

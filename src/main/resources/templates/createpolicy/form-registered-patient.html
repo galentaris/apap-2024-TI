@@ -38,14 +38,14 @@
         <form th:action="@{/policy/{nik}/create(nik=${patient.nik})}" th:object="${policyDTO}" method="POST">
             <div class="form-group mt-4">
                 <label for="expiryDate">Expiry Date</label>
-                <input type="text" id="expiryDate" name="expiryDate" class="form-control" th:field="*{expiryDate}" placeholder="dd-mm-yyyy">
+                <input required type="text" id="expiryDate" name="expiryDate" class="form-control" th:field="*{expiryDate}" placeholder="dd-mm-yyyy">
                 <div th:if="${#fields.hasErrors('expiryDate')}" th:errors="*{expiryDate}" class="text-danger"></div>
             </div>
 
             <div class="row form-section">
                 <div class="col-md-6">
                     <label for="company">Company</label>
-                    <select id="company" th:field="*{companyId}" name="company" class="form-control">
+                    <select required id="company" th:field="*{companyId}" name="company" class="form-control">
                         <option value="" disabled selected>Select a Company</option>
                         <option th:each="company : ${listCompany}" th:value="${company.id}" th:text="${company.name}">
                         </option>
