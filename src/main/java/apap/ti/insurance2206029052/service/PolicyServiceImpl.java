@@ -1,11 +1,15 @@
 package apap.ti.insurance2206029052.service;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import apap.ti.insurance2206029052.repository.PatientDb;
 import apap.ti.insurance2206029052.repository.PolicyDb;
 import apap.ti.insurance2206029052.model.Company;
 import apap.ti.insurance2206029052.model.Patient;
@@ -15,11 +19,15 @@ import java.util.Locale;
 
 @Service
 public class PolicyServiceImpl implements PolicyService{
-    @Autowired
-    private PolicyDb policyDb;
+    private final PolicyDb policyDb;
+    private final CompanyServiceImpl companyService;
 
-    @Autowired
-    private CompanyServiceImpl companyService;
+    // Constructor Injection
+    public PolicyServiceImpl(PolicyDb policyDb, 
+                             CompanyServiceImpl companyService) {
+        this.policyDb = policyDb;
+        this.companyService = companyService;
+    }
 
     @Override
     public String generatePolicyId(Patient patient, Company company) {
@@ -47,6 +55,9 @@ public class PolicyServiceImpl implements PolicyService{
         if (getPolicy != null) {
             getPolicy.setExpiryDate(policy.getExpiryDate());
             
+            if (getPolicy.getStatus() != 4) {
+                updatePolicyStatus(getPolicy);
+            }
             policyDb.save(getPolicy);
 
             return getPolicy;
@@ -54,11 +65,23 @@ public class PolicyServiceImpl implements PolicyService{
 
         return null;
     }
+    
+
+    @Override
+    public void deletePolicy(Policy policy) {
+        policy.setStatus(4);
+        policyDb.save(policy);
+    }
 
     @Override
     public List<Policy> getAllPolicy() {
         refreshPolicy();
         return policyDb.findAll();
+    }
+
+    public long getAllPolicySize() {
+        refreshPolicy();
+        return policyDb.findAll().size();
     }
 
     @Override
@@ -83,6 +106,27 @@ public class PolicyServiceImpl implements PolicyService{
     }
 
     @Override
+    public void updatePolicyStatus(Policy policy) {
+        // Cek apakah policy sudah expired
+        if (new Date().after(policy.getExpiryDate())) {
+            policy.setStatus(3); // Expired
+        }
+        // Cek apakah polis sudah fully claimed
+        else if (policy.getTotalCovered() >= policy.getTotalCoverage()) {
+            policy.setStatus(2); // Fully Claimed
+        }
+        // Cek apakah polis sudah partially claimed
+        else if (policy.getTotalCovered() > 0 && policy.getTotalCovered() < policy.getTotalCoverage()) {
+            policy.setStatus(1); // Partially Claimed
+        }
+        // Jika tidak, set ke Created (status default)
+        else {
+            policy.setStatus(0); // Created
+        }
+        addPolicy(policy);
+    }
+
+    @Override
     public void refreshPolicy() {
         List<Company> listCompany = companyService.getAllCompanies();
         
@@ -93,6 +137,10 @@ public class PolicyServiceImpl implements PolicyService{
             for (Policy policy : company.getListPolicy()) {
                 policy.setTotalCoverage(tempTotalCoverage);
                 policy.setTotalCovered(tempTotalCovered);
+
+                if (policy.getStatus() != 4) {
+                    updatePolicyStatus(policy);
+                }
             }
         }
     }
@@ -120,6 +168,52 @@ public class PolicyServiceImpl implements PolicyService{
         return formatter.format(amount);
     }
 
+    @Override
+    public List<Integer> getPolicyStatistics(String period, String year) {
+        if (period.equals("Monthly")) {
+            return getPolicyStatisticsByMonth(year);
+        } else if (period.equals("Quarter")) {
+            return getPolicyStatisticsByQuarter(year);
+        }
+        return new ArrayList<>();
+    }
 
+    private List<Integer> getPolicyStatisticsByMonth(String year) {
+        List<Integer> statistics = new ArrayList<>(Collections.nCopies(12, 0)); // 12 bulan, semua awalnya diisi 0
+        List<Object[]> results = policyDb.findPolicyCountByMonth(year);
+    
+        for (Object[] result : results) {
+            Integer month = (Integer) result[0];  // Bulan (1 - 12)
+            Long count = (Long) result[1];  // Jumlah policy di bulan tersebut
+            statistics.set(month - 1, count.intValue()); // Memasukkan jumlah ke bulan yang tepat
+        }
+    
+        return statistics;
+    }
+    
+    private List<Integer> getPolicyStatisticsByQuarter(String year) {
+        List<Integer> statistics = new ArrayList<>(Collections.nCopies(4, 0)); // 4 kuartal, semua awalnya diisi 0
+        List<Object[]> results = policyDb.findPolicyCountByQuarter(year);
+    
+        for (Object[] result : results) {
+            Integer quarter = (Integer) result[0];  // Kuartal (1 - 4)
+            Long count = (Long) result[1];  // Jumlah policy di kuartal tersebut
+            statistics.set(quarter - 1, count.intValue()); // Memasukkan jumlah ke kuartal yang tepat
+        }
+    
+        return statistics;
+    }
+
+    @Override
+    public List<String> getLabels(String period) {
+        List<String> labels = new ArrayList<>();
+        if (period.equals("Monthly")) {
+            labels = List.of("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec");
+        } else if (period.equals("Quarter")) {
+            labels = List.of("Q1", "Q2", "Q3", "Q4");
+        }
+
+        return labels;
+    }
 
 }

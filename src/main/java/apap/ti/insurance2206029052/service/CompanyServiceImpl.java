@@ -19,9 +19,6 @@ public class CompanyServiceImpl implements CompanyService{
     @Autowired
     private CompanyDb companyDb;
 
-    @Autowired
-    private CoverageServiceImpl coverageService;
-
     @Override
     public Company addCompany(Company company) {
         return companyDb.save(company);
@@ -46,7 +43,7 @@ public class CompanyServiceImpl implements CompanyService{
     }
 
     @Override
-    public void deleteProyek(Company company) {
+    public void deleteCompany(Company company) {
         Date today = new Date();
         company.setDeletedAt(today);
         companyDb.save(company);
@@ -55,6 +52,10 @@ public class CompanyServiceImpl implements CompanyService{
     @Override
     public List<Company> getAllCompanies() {
         return companyDb.findAllNotDeleted();
+    }
+
+    public long getAllCompaniesSize() {
+        return companyDb.findAllNotDeleted().size();
     }
 
     @Override

@@ -20,15 +20,15 @@
         <h1>Insurance System</h1>
         <div class="stat-section">
             <div class="stat-box">
-                <h2>57</h2>
+                <h2 th:text="${@policyServiceImpl.getAllPolicySize()}">57</h2>
                 <p>Policy</p>
             </div>
             <div class="stat-box">
-                <h2>15</h2>
+                <h2 th:text="${@companyServiceImpl.getAllCompaniesSize()}">15</h2>
                 <p>Company</p>
             </div>
             <div class="stat-box">
-                <h2>89</h2>
+                <h2 th:text="${@patientServiceImpl.getAllPatientSize()}">89</h2>
                 <p>Patient</p>
             </div>
         </div>

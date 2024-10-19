@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upgrade Class</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <object th:include="~{fragments/common :: js}" th:remove="tag"></object>
+    <object th:include="~{fragments/common :: css}" th:remove="tag"></object>
+</head>
+<body>
+    <nav th:replace="~{fragments/navbar :: navbar}"></nav>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card shadow p-4">
+                    <h2 class="text-center mb-4">Upgrade Class</h2>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">NIK</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" th:text="${patient.nik}">32759384729481272</p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Name</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" th:text="${patient.name}">Upin Ibin</p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Gender</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" th:text="${@patientServiceImpl.getGenderString(patient.gender)}">Male</p>
+                        </div>
+                    </div>
+                    <div class="mb-3 row">
+                        <label class="col-sm-4 col-form-label">Date of Birth</label>
+                        <div class="col-sm-8">
+                            <p class="form-control-plaintext" th:text="${@patientServiceImpl.formattedBirthDate(patient.birthDate)}">January 15, 2021 (3 years, 8 months, 12 days)</p>
+                        </div>
+                    </div>
+                    <form th:action="@{/patient/upgrade-class}" th:object="${upgradePatientDTO}" method="POST">
+                        <input type="hidden" th:field="*{id}">
+                        <div class="mb-3 row">
+                            <label class="col-sm-4 col-form-label">Class</label>
+                            <div class="col-sm-8">
+                                <select class="form-select" th:field="*{pClass}" th:disabled="${patient.pClass == 1}">
+                                    <option value="1" th:if="${patient.pClass <= 3}">
+                                        Class 1 - Limit: Rp100.000.000,00
+                                    </option>
+                                    <option value="2" th:if="${patient.pClass >= 2}" th:disabled="${patient.pClass == 2}">
+                                        Class 2 - Limit: Rp50.000.000,00
+                                    </option>
+                                    <option value="3" th:if="${patient.pClass == 3}" th:disabled="${patient.pClass == 3}">
+                                        Class 3 - Limit: Rp25.000.000,00
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-center">
+                            <a type="button" class="btn btn-danger me-3" href="/policy/create-with-patient">Cancel</a>
+                            <button type="submit" class="btn btn-primary">Upgrade</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
