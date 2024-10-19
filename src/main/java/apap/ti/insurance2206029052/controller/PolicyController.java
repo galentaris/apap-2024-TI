@@ -31,14 +31,19 @@ import org.springframework.stereotype.Controller;
 
 @Controller
 public class PolicyController {
-    @Autowired
-    private PolicyServiceImpl policyService;
+    private final PolicyServiceImpl policyService;
+    private final PatientServiceImpl patientService;
+    private final CompanyServiceImpl companyService;
 
-    @Autowired
-    private PatientServiceImpl patientService;
+    // Constructor Injection
+    public PolicyController(PolicyServiceImpl policyService, 
+                            PatientServiceImpl patientService,
+                            CompanyServiceImpl companyService) {
+        this.policyService = policyService;
+        this.patientService = patientService;
+        this.companyService = companyService;
+    }
 
-    @Autowired
-    private CompanyServiceImpl companyService;
 
     @GetMapping("/policy/all")
     public String getPolicy(
@@ -240,4 +245,32 @@ public class PolicyController {
         return "response/response-policy";
     }
 
+    @GetMapping("/policy/{id}/delete")
+    public String deleteCompany(@PathVariable("id") String id, Model model) {
+        Policy policy = policyService.getPolicyById(id);
+
+        String stringResponse = String.format("Berhasil menghapus data Policy dengan ID %s", policy.getId());
+        policyService.deletePolicy(policy);
+        
+        model.addAttribute("responseMessage", stringResponse);
+
+        return "response/response-policy";
+    }
+
+    @GetMapping("/policy/stat")
+    public String getPolicyStatistics(@RequestParam(value = "period", required = false, defaultValue = "Monthly") String period,
+                                      @RequestParam(value = "year", required = false, defaultValue = "2024") String year,
+                                      Model model) {
+        // Mendapatkan data statistik berdasarkan periode dan tahun
+        List<Integer> chartData = policyService.getPolicyStatistics(period, year);
+        List<String> labels = policyService.getLabels(period);
+
+        model.addAttribute("chartData", chartData);
+        model.addAttribute("labels", labels);
+        model.addAttribute("periodName", period.equals("Monthly") ? "Month" : "Quarter");
+        model.addAttribute("selectedPeriod", period);
+        model.addAttribute("selectedYear", year);
+
+        return "view-policy-statistics";
+    }
 }

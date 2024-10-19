@@ -31,6 +31,10 @@ public class PatientServiceImpl implements PatientService {
         return patientDb.findAll();
     }
 
+    public long getAllPatientSize() {
+        return patientDb.findAll().size();
+    }
+
     @Override
     public Patient getPatientById(UUID id) {
         for (Patient patient : getAllPatient()) {
@@ -140,6 +144,9 @@ public class PatientServiceImpl implements PatientService {
     public boolean checkAvailableLimitRegistered(Patient patient, long currentTotalCoverage) {
         int tempTotal = 0;
         for (Policy pcy: patient.getListPolicy()) {
+            if (pcy.getStatus() == 4) {
+                continue;
+            }
             tempTotal += pcy.getTotalCoverage();
         }
 
@@ -155,6 +162,9 @@ public class PatientServiceImpl implements PatientService {
     public long getAvailableLimitRegistered(Patient patient) {
         int tempTotal = 0;
         for (Policy pcy: patient.getListPolicy()) {
+            if (pcy.getStatus() == 4) {
+                continue;
+            }
             tempTotal += pcy.getTotalCoverage();
         }
 

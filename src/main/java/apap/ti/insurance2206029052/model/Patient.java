@@ -42,7 +42,7 @@ public class Patient {
     @Column(name = "p_class", nullable = false)
     private Integer pClass;
 
-    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "patient", cascade = CascadeType.ALL)
     private List<Policy> listPolicy;
 
     @CreationTimestamp

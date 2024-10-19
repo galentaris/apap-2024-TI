@@ -183,7 +183,7 @@ public class CompanyController {
 
         if (company.getListPolicy().isEmpty()) {
             stringResponse = String.format("Berhasil menghapus data Company %s", company.getName());
-            companyService.deleteProyek(company);
+            companyService.deleteCompany(company);
         }
 
         model.addAttribute("responseMessage", stringResponse);
