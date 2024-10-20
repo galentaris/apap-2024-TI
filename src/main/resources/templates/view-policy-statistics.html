@@ -18,7 +18,7 @@
             <div class="card-body">
                 <h3 class="card-title text-center">Policy Statistics</h3>
 
-                <form class="mb-4" th:action="@{/policy/stat}" method="GET">
+                <form class="mb-4" id="statForm">
                     <div class="row">
                         <div class="col-md-4">
                             <label for="period" class="form-label">Period</label>
@@ -42,30 +42,73 @@
         </div>
     </div>
 
-    <script th:inline="javascript">
-        var ctx = document.getElementById('policyChart').getContext('2d');
-        var chartData = /*[[${chartData}]]*/ '[]';
-        var labels = /*[[${labels}]]*/ '[]';
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var ctx = document.getElementById('policyChart').getContext('2d');
+            var policyChart;
 
-        var policyChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Number of Policy Per [[${periodName}]]',
-                    data: chartData,
-                    backgroundColor: 'rgba(153, 102, 255, 0.6)',
-                    borderColor: 'rgba(153, 102, 255, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                scales: {
-                    y: {
-                        beginAtZero: true
+            // Fungsi untuk mendapatkan data dari API dan memperbarui chart
+            function fetchDataAndUpdateChart(period, year) {
+                fetch(`/api/policy/stat?period=${encodeURIComponent(period)}&year=${encodeURIComponent(year)}`, {
+                    method: 'POST'
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
                     }
-                }
+                    return response.json()
+                })
+                .then(data => {
+                    // Dapatkan labels sesuai dengan period
+                    let labels = [];
+                    if (period === "Monthly") {
+                        labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+                    } else if (period === "Quarter") {
+                        labels = ["Q1", "Q2", "Q3", "Q4"];
+                    }
+
+                    // Jika chart sudah ada, hapus dulu sebelum membuat yang baru
+                    if (policyChart) {
+                        policyChart.destroy();
+                    }
+
+                    // Membuat chart baru
+                    policyChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: `Number of Policy Per ${period === 'Monthly' ? 'Month' : 'Quarter'}`,
+                                data: data,
+                                backgroundColor: 'rgba(153, 102, 255, 0.6)',
+                                borderColor: 'rgba(153, 102, 255, 1)',
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            scales: {
+                                y: {
+                                    beginAtZero: true
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(error => console.error('Error fetching data:', error));
             }
+
+            // Event listener untuk form submit
+            document.getElementById('statForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const period = document.getElementById('period').value;
+                const year = document.getElementById('year').value;
+                fetchDataAndUpdateChart(period, year);
+            });
+
+            // Panggil fungsi fetchDataAndUpdateChart saat halaman pertama kali dimuat
+            const initialPeriod = document.getElementById('period').value;
+            const initialYear = document.getElementById('year').value;
+            fetchDataAndUpdateChart(initialPeriod, initialYear);
         });
     </script>
 </body>
