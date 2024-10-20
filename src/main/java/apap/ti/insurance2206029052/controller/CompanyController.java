@@ -72,7 +72,7 @@ public class CompanyController {
         company.setContact(companyDTO.getContact());
         company.setAddress(companyDTO.getAddress());
         company.setListCoverage(companyDTO.getListCoverage());
-        
+
         companyService.addCompany(company);
 
         model.addAttribute("responseMessage",
@@ -117,7 +117,7 @@ public class CompanyController {
         companyDTO.setEmail(company.getEmail());
         companyDTO.setContact(company.getContact());
         companyDTO.setAddress(company.getAddress());
-        
+
         // Set listCoverage ke companyDTO
         companyDTO.setListCoverage(company.getListCoverage() != null ? company.getListCoverage() : new ArrayList<>());
 
@@ -130,24 +130,49 @@ public class CompanyController {
 
     @PostMapping("/company/{id}/update")
     public String updateCompany(@Valid @ModelAttribute("companyDTO") UpdateCompanyRequestDTO companyDTO,
-                                BindingResult bindingResult, Model model) {
+            BindingResult bindingResult, Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
             return "form-update-company";
         }
 
-        // Lakukan update company dengan data dari DTO
-        var companyFromDTO = new Company();
-        companyFromDTO.setId(companyDTO.getId());
-        companyFromDTO.setName(companyDTO.getName());
-        companyFromDTO.setEmail(companyDTO.getEmail());
-        companyFromDTO.setContact(companyDTO.getContact());
-        companyFromDTO.setAddress(companyDTO.getAddress());
-        companyFromDTO.setListCoverage(companyDTO.getListCoverage());
+        // Fetch the existing company from the database
+        Company companyFromDB = companyService.getCompanyById(companyDTO.getId());
 
-        companyService.updateCompany(companyFromDTO);
+        // Update the basic fields
+        companyFromDB.setName(companyDTO.getName());
+        companyFromDB.setEmail(companyDTO.getEmail());
+        companyFromDB.setContact(companyDTO.getContact());
+        companyFromDB.setAddress(companyDTO.getAddress());
 
-        model.addAttribute("responseMessage", String.format("Data Company %s berhasil diubah.", companyFromDTO.getName()));
+        // Prepare the list of managed Coverage entities
+        List<Coverage> updatedCoverages = new ArrayList<>();
+        if (companyDTO.getListCoverage() != null) {
+            for (Coverage coverageDTO : companyDTO.getListCoverage()) {
+                Long coverageId = coverageDTO.getId();
+                if (coverageId != null) {
+                    // Fetch the Coverage entity from the database
+                    Coverage coverage = coverageService.getCoverageById(coverageId);
+                    if (coverage != null) {
+                        updatedCoverages.add(coverage);
+                    } else {
+                        // Handle the case where the Coverage ID is invalid
+                        bindingResult.rejectValue("listCoverage", "error.listCoverage", "Invalid coverage selected.");
+                        model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
+                        return "form-update-company";
+                    }
+                }
+            }
+        }
+
+        // Set the managed Coverages to the Company entity
+        companyFromDB.setListCoverage(updatedCoverages);
+
+        // Save the updated Company entity
+        companyService.updateCompany(companyFromDB);
+
+        model.addAttribute("responseMessage",
+                String.format("Data Company %s berhasil diubah.", companyFromDB.getName()));
 
         return "response/response-company";
     }
@@ -158,7 +183,7 @@ public class CompanyController {
             companyDTO.setListCoverage(new ArrayList<>());
         }
 
-        companyDTO.getListCoverage().add(new Coverage());  // Tambahkan row baru
+        companyDTO.getListCoverage().add(new Coverage()); // Tambahkan row baru
 
         model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());
         model.addAttribute("companyDTO", companyDTO);
@@ -167,7 +192,7 @@ public class CompanyController {
 
     @PostMapping(value = "/company/{id}/update", params = { "deleteRow" })
     public String deleteRowCoverageCompanyUpdate(@ModelAttribute UpdateCompanyRequestDTO companyDTO,
-                                                 @RequestParam("deleteRow") int row, Model model) {
+            @RequestParam("deleteRow") int row, Model model) {
         companyDTO.getListCoverage().remove(row);
 
         model.addAttribute("listCoverageExisting", coverageService.getAllCoverage());

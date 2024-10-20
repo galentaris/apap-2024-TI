@@ -258,19 +258,10 @@ public class PolicyController {
     }
 
     @GetMapping("/policy/stat")
-    public String getPolicyStatistics(@RequestParam(value = "period", required = false, defaultValue = "Monthly") String period,
-                                      @RequestParam(value = "year", required = false, defaultValue = "2024") String year,
-                                      Model model) {
-        // Mendapatkan data statistik berdasarkan periode dan tahun
-        List<Integer> chartData = policyService.getPolicyStatistics(period, year);
-        List<String> labels = policyService.getLabels(period);
-
-        model.addAttribute("chartData", chartData);
-        model.addAttribute("labels", labels);
-        model.addAttribute("periodName", period.equals("Monthly") ? "Month" : "Quarter");
-        model.addAttribute("selectedPeriod", period);
-        model.addAttribute("selectedYear", year);
-
+    public String getPolicyStatisticsPage(Model model) {
+        // Anda dapat menginisialisasi nilai default jika diperlukan
+        model.addAttribute("selectedPeriod", "Monthly");
+        model.addAttribute("selectedYear", "2024");
         return "view-policy-statistics";
     }
 }

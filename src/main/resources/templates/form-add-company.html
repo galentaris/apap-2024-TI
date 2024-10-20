@@ -67,10 +67,11 @@
                                 <tr th:each="coverage, iterationStatus : *{listCoverage}">
                                     <td>
                                         <select th:field="*{listCoverage[__${iterationStatus.index}__].id}" class="form-select coverage-select">
+                                            <option value="">Select Coverage</option>
                                             <option th:each="coverageOption : ${listCoverageExisting}" 
                                                     th:text="${coverageOption.name + ' - ' + @policyServiceImpl.formatCurrency(coverageOption.coverageAmount)}"
                                                     th:value="${coverageOption.id}"
-                                                    data-amount="${coverageOption.coverageAmount}">
+                                                    th:data-amount="${coverageOption.coverageAmount}">
                                             </option>
                                         </select>
                                     </td>
@@ -98,7 +99,6 @@
             const coverageTableBody = document.getElementById('coverage-table-body');
             const totalCoverageSpan = document.getElementById('total-coverage');
 
-            // Function to update total coverage
             function updateTotalCoverage() {
                 let totalCoverage = 0;
                 const coverageSelects = document.querySelectorAll('.coverage-select');
@@ -114,16 +114,15 @@
                 totalCoverageSpan.textContent = totalCoverage.toLocaleString('id-ID');
             }
 
-            // Event listener for select change
             coverageTableBody.addEventListener('change', function(e) {
                 if (e.target.classList.contains('coverage-select')) {
                     updateTotalCoverage();
                 }
             });
 
-            // Event listener for delete row
             coverageTableBody.addEventListener('click', function(e) {
                 if (e.target.classList.contains('delete-row-btn')) {
+                    e.preventDefault(); // Prevent form submission
                     e.target.closest('tr').remove();
                     updateTotalCoverage();
                 }
